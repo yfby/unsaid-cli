@@ -9,6 +9,7 @@ from google import genai
 
 DEFAULT_MODEL = "gemini-4-hydrogen"
 DEFAULT_FALLBACK_MODELS = ("gemini-3.5-flash-lite",)
+PLACEHOLDER_KEYS = {"your-api-key-here", "your-api-key", "changeme", "replace-me"}
 
 
 class ConfigError(RuntimeError):
@@ -23,15 +24,30 @@ def _load_env() -> None:
         load_dotenv(cwd_dotenv, override=False)
 
 
-def api_key() -> str:
+def api_key(explicit: str | None = None) -> str:
+    """Return a usable key: form input first, then shell env, then .env."""
     _load_env()
-    key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    if not key:
+    key = (
+        explicit
+        or os.environ.get("GEMINI_API_KEY")
+        or os.environ.get("GOOGLE_API_KEY")
+        or ""
+    ).strip()
+    if not key or key.lower() in PLACEHOLDER_KEYS:
         raise ConfigError(
             "No Gemini API key found. Add GEMINI_API_KEY to .env "
-            "(see .env.example), or export it in your shell."
+            "(see .env.example), export it in your shell, or enter it in the web form."
         )
     return key
+
+
+def has_api_key() -> bool:
+    """Report whether a real key is available, without revealing it."""
+    try:
+        api_key()
+    except ConfigError:
+        return False
+    return True
 
 
 def model_name() -> str:
@@ -48,5 +64,5 @@ def fallback_models() -> list[str]:
     return [name.strip() for name in raw.split(",") if name.strip()]
 
 
-def make_client() -> genai.Client:
-    return genai.Client(api_key=api_key())
+def make_client(key: str | None = None) -> genai.Client:
+    return genai.Client(api_key=api_key(key))

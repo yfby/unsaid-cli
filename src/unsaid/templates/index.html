@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+  {% if not configured and not key_supplied %}
+    <div class="notice" role="status">
+      <strong>No Gemini API key detected.</strong>
+      Add <code>GEMINI_API_KEY</code> to your <code>.env</code> file, export it in
+      your shell, or paste a key in the form below.
+    </div>
+  {% endif %}
+
+  {% if error %}
+    <div class="alert" role="alert">{{ error }}</div>
+  {% endif %}
+
+  {% if result %}
+    <section class="result" aria-labelledby="result-heading">
+      <div class="result-header">
+        <h2 id="result-heading">Your message</h2>
+        <button type="button" data-copy-target="result-text">Copy</button>
+      </div>
+      <p id="result-text" class="result-text">{{ result }}</p>
+    </section>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('rewrite_message') }}" class="card">
+    <div class="field-grid">
+      <label>
+        Scenario
+        <select name="scenario">
+          {% for option in scenarios %}
+            <option value="{{ option }}" {% if values.get('scenario', default_scenario) == option %}selected{% endif %}>{{ option | capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        Relationship
+        <select name="relationship">
+          {% for option in relationships %}
+            <option value="{{ option }}" {% if values.get('relationship', default_relationship) == option %}selected{% endif %}>{{ option | capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        Tone
+        <select name="tone">
+          {% for option in tones %}
+            <option value="{{ option }}" {% if values.get('tone', default_tone) == option %}selected{% endif %}>{{ option | capitalize }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+
+    <label>
+      Draft <span class="hint">optional — the message you want to polish</span>
+      <textarea name="draft" rows="5" placeholder="Paste your draft here...">{{ values.get('draft', '') }}</textarea>
+    </label>
+
+    <label>
+      What you want to say <span class="hint">required if the draft is blank</span>
+      <textarea name="intent" rows="3" placeholder="e.g. decline Friday drinks without seeming antisocial">{{ values.get('intent', '') }}</textarea>
+    </label>
+
+    <fieldset class="key-field">
+      <legend>Gemini API key <span class="hint">optional</span></legend>
+      <input type="password" name="api_key" autocomplete="off"
+             placeholder="Paste a key for this request">
+      <p class="hint">Leave blank to use the key from <code>.env</code> or your shell. The key is never saved or shown again.</p>
+    </fieldset>
+
+    <button type="submit" class="submit">Rewrite message</button>
+  </form>
+{% endblock %}

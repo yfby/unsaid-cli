@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Unsaid{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <h1>Unsaid</h1>
+        <p>Say the difficult thing clearly and kindly — ready to copy and send.</p>
+      </header>
+
+      {% block content %}{% endblock %}
+
+      <footer class="footer">
+        Powered by Gemini. Your key stays on this machine and is never saved.
+      </footer>
+    </main>
+
+    <script>
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-copy-target]");
+        if (!button) return;
+        const text = document.getElementById(button.dataset.copyTarget)?.textContent ?? "";
+        try {
+          await navigator.clipboard.writeText(text);
+          button.textContent = "Copied";
+          setTimeout(() => { button.textContent = "Copy"; }, 1500);
+        } catch {
+          button.textContent = "Select and copy";
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -16,6 +16,7 @@ dependencies = [
 
 [project.scripts]
 unsaid = "unsaid:main"
+unsaid-web = "unsaid.web:main"
 
 [dependency-groups]
 dev = [

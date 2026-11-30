@@ -62,9 +62,10 @@ def rewrite(
     *,
     client: object | None = None,
     model: str | None = None,
+    api_key: str | None = None,
 ) -> str:
     """Return the rewritten message, trying fallbacks on HTTP 503."""
-    caller_client = client if client is not None else make_client()
+    caller_client = client if client is not None else make_client(key=api_key)
     candidates = _candidate_models(model or model_name())
     last_overload: errors.APIError | None = None
 

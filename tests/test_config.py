@@ -36,6 +36,27 @@ def test_dotenv_supplies_key_and_model(monkeypatch, tmp_path) -> None:
     assert config.model_name() == "model-from-file"
 
 
+def test_explicit_key_is_preferred(monkeypatch) -> None:
+    monkeypatch.setattr(config, "_load_env", lambda: None)
+    monkeypatch.setenv("GEMINI_API_KEY", "key-from-shell")
+
+    assert config.api_key("key-from-form") == "key-from-form"
+
+
+def test_placeholder_and_empty_keys_are_not_configured(monkeypatch) -> None:
+    monkeypatch.setattr(config, "_load_env", lambda: None)
+    for name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
+
+    assert not config.has_api_key()
+
+    monkeypatch.setenv("GEMINI_API_KEY", "your-api-key-here")
+    assert not config.has_api_key()
+
+    monkeypatch.setenv("GEMINI_API_KEY", "real-key")
+    assert config.has_api_key()
+
+
 def test_shell_variables_win_over_dotenv(monkeypatch, tmp_path) -> None:
     dotenv_path = tmp_path / ".env"
     dotenv_path.write_text("GEMINI_API_KEY=key-from-file\n")
