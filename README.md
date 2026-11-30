@@ -53,6 +53,12 @@ only the rewritten message to stdout; prompts and errors go to stderr.
 uv run unsaid-web
 ```
 
+or with gunicorn:
+
+```bash
+uv run gunicorn -w 4 -b 127.0.0.1:8000 'unsaid.web:create_app()'
+```
+
 Then open <http://127.0.0.1:5000>. Pick the scenario, relationship and tone, paste a
 draft (or describe what you want to say), and submit. Use `FLASK_HOST`, `FLASK_PORT`
 and `FLASK_DEBUG=1` to change the development server settings.
