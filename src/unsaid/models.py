@@ -26,6 +26,15 @@ class Tone(str, Enum):
     GENTLE = "gentle"
     BALANCED = "balanced"
     DIRECT = "direct"
+    OTHER = "other"
+
+
+def _label(value: Enum, custom: str) -> str:
+    """Use the typed-in value for 'other', keeping it on one prompt line."""
+    cleaned = " ".join(custom.split())
+    if value.value == "other" and cleaned:
+        return cleaned
+    return value.value
 
 
 class RewriteRequest(BaseModel):
@@ -34,8 +43,23 @@ class RewriteRequest(BaseModel):
     scenario: Scenario = Scenario.OTHER
     relationship: Relationship = Relationship.FRIEND
     tone: Tone = Tone.BALANCED
+    scenario_other: str = ""
+    relationship_other: str = ""
+    tone_other: str = ""
     draft: str = ""
     intent: str = ""
+
+    @property
+    def scenario_label(self) -> str:
+        return _label(self.scenario, self.scenario_other)
+
+    @property
+    def relationship_label(self) -> str:
+        return _label(self.relationship, self.relationship_other)
+
+    @property
+    def tone_label(self) -> str:
+        return _label(self.tone, self.tone_other)
 
     @model_validator(mode="after")
     def has_something_to_say(self) -> RewriteRequest:

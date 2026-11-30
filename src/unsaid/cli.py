@@ -20,16 +20,30 @@ def _input(prompt: str) -> str:
     return input()
 
 
-def _select(label: str, enum_type: type[EnumT], default: EnumT) -> EnumT:
+def _custom(label: str) -> str:
+    """Ask what an explicitly chosen 'other' means."""
+    while True:
+        answer = _input(f"Describe {label} (what 'other' means): ").strip()
+        if answer:
+            return answer
+        print(f"Please describe {label}.", file=sys.stderr)
+
+
+def _select(
+    label: str, enum_type: type[EnumT], default: EnumT
+) -> tuple[EnumT, str]:
+    """Return the choice and its custom text (empty unless 'other' was typed)."""
     options = ", ".join(member.value for member in enum_type)
     while True:
         answer = _input(f"{label} [{options}] ({default.value}): ").strip().lower()
         if not answer:
-            return default
+            return default, ""
         try:
-            return enum_type(answer)
+            value = enum_type(answer)
         except ValueError:
             print(f"Please choose one of: {options}", file=sys.stderr)
+            continue
+        return value, _custom(label.lower()) if value.value == "other" else ""
 
 
 def _read_draft() -> str:
@@ -52,11 +66,13 @@ def _read_draft() -> str:
 
 def _interactive_request(args: argparse.Namespace) -> RewriteRequest:
     print("Unsaid: describe what you want to say.\n", file=sys.stderr)
-    scenario = _select("Scenario", Scenario, args.scenario or Scenario.OTHER)
-    relationship = _select(
+    scenario, scenario_other = _select(
+        "Scenario", Scenario, args.scenario or Scenario.OTHER
+    )
+    relationship, relationship_other = _select(
         "Relationship", Relationship, args.relationship or Relationship.FRIEND
     )
-    tone = _select("Tone", Tone, args.tone or Tone.BALANCED)
+    tone, tone_other = _select("Tone", Tone, args.tone or Tone.BALANCED)
 
     draft = _read_draft()
     if draft:
@@ -72,6 +88,9 @@ def _interactive_request(args: argparse.Namespace) -> RewriteRequest:
         scenario=scenario,
         relationship=relationship,
         tone=tone,
+        scenario_other=scenario_other,
+        relationship_other=relationship_other,
+        tone_other=tone_other,
         draft=draft,
         intent=intent,
     )
@@ -82,6 +101,9 @@ def _one_shot_request(args: argparse.Namespace) -> RewriteRequest:
         scenario=args.scenario or Scenario.OTHER,
         relationship=args.relationship or Relationship.FRIEND,
         tone=args.tone or Tone.BALANCED,
+        scenario_other=args.scenario_other or "",
+        relationship_other=args.relationship_other or "",
+        tone_other=args.tone_other or "",
         draft=args.draft or "",
         intent=args.intent or "",
     )
@@ -116,8 +138,13 @@ def _parser() -> argparse.ArgumentParser:
         "--tone",
         type=Tone,
         choices=_choices(Tone),
-        help="gentle, balanced, or direct",
+        help="gentle, balanced, direct, or other",
     )
+    parser.add_argument("--scenario-other", help="Description when --scenario other")
+    parser.add_argument(
+        "--relationship-other", help="Description when --relationship other"
+    )
+    parser.add_argument("--tone-other", help="Description when --tone other")
     parser.add_argument(
         "--model",
         help=f"Gemini model to use (default: {DEFAULT_MODEL})",

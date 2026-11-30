@@ -57,11 +57,15 @@ Then open <http://127.0.0.1:5000>. Pick the scenario, relationship and tone, pas
 draft (or describe what you want to say), and submit. Use `FLASK_HOST`, `FLASK_PORT`
 and `FLASK_DEBUG=1` to change the development server settings.
 
+Scenario, relationship and tone each have an `other` option. Selecting it reveals a
+text field so you can supply your own wording; the CLI accepts the same values via
+`--scenario-other`, `--relationship-other` and `--tone-other`.
+
 The page checks whether a Gemini key is configured on each load and before every
-request: if there is no key in `.env` or your shell, it shows a setup notice. You can
-either add the key there or paste one into the API key field for a single request —
-the form checks that a key was supplied and never stores or displays it again. An
-invalid key is reported as an error from Gemini when you submit.
+request. The API key field is only shown when no key is found in `.env` or your
+shell; when a key is configured it is not asked for at all, and any stray form value
+is ignored. A pasted key is used for a single request and never saved or displayed
+again. An invalid key is reported as an error from Gemini when you submit.
 
 ## How it works
 

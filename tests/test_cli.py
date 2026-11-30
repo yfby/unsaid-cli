@@ -52,6 +52,57 @@ def test_interactive_mode_collects_context(monkeypatch, capsys) -> None:
     assert capsys.readouterr().out == "Okay.\n"
 
 
+def test_one_shot_accepts_custom_other_values(monkeypatch, capsys) -> None:
+    seen: dict = {}
+
+    def fake_rewrite(request, model=None):
+        seen["request"] = request
+        return "Okay."
+
+    monkeypatch.setattr("unsaid.cli.rewrite", fake_rewrite)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "unsaid",
+            "--intent",
+            "ask for a repair",
+            "--scenario",
+            "other",
+            "--scenario-other",
+            "asking my landlord to fix the heating",
+            "--tone",
+            "other",
+            "--tone-other",
+            "warm but firm",
+        ],
+    )
+
+    assert main() == 0
+    assert seen["request"].scenario_label == "asking my landlord to fix the heating"
+    assert seen["request"].tone_label == "warm but firm"
+
+
+def test_interactive_mode_asks_for_other_descriptions(monkeypatch) -> None:
+    answers = iter(
+        ["other", "asking my landlord", "", "other", "warm but firm", "", "fix it"]
+    )
+    monkeypatch.setattr("builtins.input", lambda: next(answers))
+    seen: dict = {}
+
+    def fake_rewrite(request, model=None):
+        seen["request"] = request
+        return "Okay."
+
+    monkeypatch.setattr("unsaid.cli.rewrite", fake_rewrite)
+    monkeypatch.setattr(sys, "argv", ["unsaid"])
+
+    assert main() == 0
+    request = seen["request"]
+    assert request.scenario_label == "asking my landlord"
+    assert request.tone_label == "warm but firm"
+
+
 def test_empty_input_is_rejected(monkeypatch, capsys) -> None:
     monkeypatch.setattr(sys, "argv", ["unsaid", "--draft", "   "])
 

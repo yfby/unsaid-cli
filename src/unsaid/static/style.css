@@ -63,6 +63,9 @@ body {
 }
 
 .field-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.field { display: grid; gap: 10px; align-content: start; }
+[hidden] { display: none !important; }
+.custom-field { border-left: 2px solid var(--accent); padding-left: 10px; }
 
 label, legend { font-weight: 600; font-size: 0.92rem; }
 .hint { display: inline; font-weight: 400; color: var(--muted); font-size: 0.86rem; }

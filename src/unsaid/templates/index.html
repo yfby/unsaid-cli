@@ -25,30 +25,56 @@
 
   <form method="post" action="{{ url_for('rewrite_message') }}" class="card">
     <div class="field-grid">
-      <label>
-        Scenario
-        <select name="scenario">
-          {% for option in scenarios %}
-            <option value="{{ option }}" {% if values.get('scenario', default_scenario) == option %}selected{% endif %}>{{ option | capitalize }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <label>
-        Relationship
-        <select name="relationship">
-          {% for option in relationships %}
-            <option value="{{ option }}" {% if values.get('relationship', default_relationship) == option %}selected{% endif %}>{{ option | capitalize }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <label>
-        Tone
-        <select name="tone">
-          {% for option in tones %}
-            <option value="{{ option }}" {% if values.get('tone', default_tone) == option %}selected{% endif %}>{{ option | capitalize }}</option>
-          {% endfor %}
-        </select>
-      </label>
+      <div class="field">
+        <label>
+          Scenario
+          <select name="scenario" data-custom-target="scenario">
+            {% for option in scenarios %}
+              <option value="{{ option }}" {% if values.get('scenario', default_scenario) == option %}selected{% endif %}>{{ option | capitalize }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="custom-field" data-custom-for="scenario" {% if values.get('scenario', default_scenario) != 'other' %}hidden{% endif %}>
+          <label>
+            Describe the scenario
+            <input type="text" name="scenario_other" value="{{ values.get('scenario_other', '') }}" placeholder="e.g. asking my landlord to fix the heating">
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>
+          Relationship
+          <select name="relationship" data-custom-target="relationship">
+            {% for option in relationships %}
+              <option value="{{ option }}" {% if values.get('relationship', default_relationship) == option %}selected{% endif %}>{{ option | capitalize }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="custom-field" data-custom-for="relationship" {% if values.get('relationship', default_relationship) != 'other' %}hidden{% endif %}>
+          <label>
+            Describe the relationship
+            <input type="text" name="relationship_other" value="{{ values.get('relationship_other', '') }}" placeholder="e.g. my ex-coworker">
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>
+          Tone
+          <select name="tone" data-custom-target="tone">
+            {% for option in tones %}
+              <option value="{{ option }}" {% if values.get('tone', default_tone) == option %}selected{% endif %}>{{ option | capitalize }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div class="custom-field" data-custom-for="tone" {% if values.get('tone', default_tone) != 'other' %}hidden{% endif %}>
+          <label>
+            Describe the tone
+            <input type="text" name="tone_other" value="{{ values.get('tone_other', '') }}" placeholder="e.g. warm but firm">
+          </label>
+        </div>
+      </div>
     </div>
 
     <label>
@@ -61,12 +87,14 @@
       <textarea name="intent" rows="3" placeholder="e.g. decline Friday drinks without seeming antisocial">{{ values.get('intent', '') }}</textarea>
     </label>
 
-    <fieldset class="key-field">
-      <legend>Gemini API key <span class="hint">optional</span></legend>
-      <input type="password" name="api_key" autocomplete="off"
-             placeholder="Paste a key for this request">
-      <p class="hint">Leave blank to use the key from <code>.env</code> or your shell. The key is never saved or shown again.</p>
-    </fieldset>
+    {% if not configured %}
+      <fieldset class="key-field">
+        <legend>Gemini API key</legend>
+        <p class="hint">No key found in <code>.env</code> or your shell. Paste one below; it is used for this request only and never saved.</p>
+        <input type="password" name="api_key" autocomplete="off"
+               placeholder="Paste your Gemini API key">
+      </fieldset>
+    {% endif %}
 
     <button type="submit" class="submit">Rewrite message</button>
   </form>

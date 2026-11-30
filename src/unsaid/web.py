@@ -14,7 +14,16 @@ from .models import Relationship, RewriteRequest, Scenario, Tone
 from .service import ServiceError, rewrite
 
 EnumT = TypeVar("EnumT", bound=Enum)
-_FORM_FIELDS = ("scenario", "relationship", "tone", "draft", "intent")
+_FORM_FIELDS = (
+    "scenario",
+    "scenario_other",
+    "relationship",
+    "relationship_other",
+    "tone",
+    "tone_other",
+    "draft",
+    "intent",
+)
 
 
 def _choices(enum_type: type[EnumT]) -> list[str]:
@@ -61,9 +70,11 @@ def create_app() -> Flask:
     @app.post("/rewrite")
     def rewrite_message():
         values = {name: request.form.get(name, "") for name in _FORM_FIELDS}
-        explicit_key = request.form.get("api_key", "").strip()
-        key_supplied = bool(explicit_key)
         configured = has_api_key()
+        # Only ask for a key when none is configured; ignore stray form values
+        # when the key already comes from .env or the shell.
+        explicit_key = "" if configured else request.form.get("api_key", "").strip()
+        key_supplied = bool(explicit_key)
 
         # Check the key before calling Gemini, so a missing key gives a clear,
         # local error instead of an opaque API failure.
@@ -83,6 +94,9 @@ def create_app() -> Flask:
                     values["relationship"] or Relationship.FRIEND.value
                 ),
                 tone=Tone(values["tone"] or Tone.BALANCED.value),
+                scenario_other=values["scenario_other"],
+                relationship_other=values["relationship_other"],
+                tone_other=values["tone_other"],
                 draft=values["draft"],
                 intent=values["intent"],
             )

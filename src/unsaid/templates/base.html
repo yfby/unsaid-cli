@@ -21,6 +21,17 @@
     </main>
 
     <script>
+      document.addEventListener("change", (event) => {
+        const select = event.target.closest("select[data-custom-target]");
+        if (!select) return;
+        const custom = document.querySelector(
+          `[data-custom-for="${select.dataset.customTarget}"]`
+        );
+        if (!custom) return;
+        custom.hidden = select.value !== "other";
+        if (!custom.hidden) custom.querySelector("input")?.focus();
+      });
+
       document.addEventListener("click", async (event) => {
         const button = event.target.closest("[data-copy-target]");
         if (!button) return;

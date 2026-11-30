@@ -55,9 +55,9 @@ def build_prompt(request: RewriteRequest) -> str:
     draft = request.draft.strip() or "(none)"
     intent = request.intent.strip() or "(none)"
     return (
-        f"Scenario: {request.scenario.value}\n"
-        f"Relationship: {request.relationship.value}\n"
-        f"Desired tone: {request.tone.value}\n\n"
+        f"Scenario: {request.scenario_label}\n"
+        f"Relationship: {request.relationship_label}\n"
+        f"Desired tone: {request.tone_label}\n\n"
         f"Draft from user:\n{draft}\n\n"
         f"What the user wants to say:\n{intent}\n\n"
         "Write the final message now."

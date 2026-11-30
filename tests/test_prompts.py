@@ -26,6 +26,23 @@ def test_prompt_handles_missing_parts() -> None:
     assert "What the user wants to say:\nset a boundary" in prompt
 
 
+def test_prompt_uses_custom_other_labels() -> None:
+    request = RewriteRequest(
+        scenario=Scenario.OTHER,
+        scenario_other="asking my landlord to fix the heating",
+        relationship=Relationship.OTHER,
+        relationship_other="landlord",
+        tone=Tone.OTHER,
+        tone_other="warm but firm",
+        intent="please fix it",
+    )
+    prompt = build_prompt(request)
+
+    assert "Scenario: asking my landlord to fix the heating" in prompt
+    assert "Relationship: landlord" in prompt
+    assert "Desired tone: warm but firm" in prompt
+
+
 def test_system_instruction_covers_all_three_scenarios() -> None:
     for scenario in ("boundary", "decline", "disappointment"):
         assert scenario in SYSTEM_INSTRUCTION
